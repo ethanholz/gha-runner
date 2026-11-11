@@ -3,3 +3,4 @@
 version: 3
 files:
   - pattern: docs/aws.md
+  - pattern: .github/workflows/*
