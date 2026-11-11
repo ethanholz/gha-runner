@@ -2,13 +2,22 @@
 name: Reusable OpenMM GPU Test
 on:
   workflow_call:
+    secrets:
+      AWS_ROLE:
+        required: true
+      GH_PAT:
+        required: true
     inputs:
       instance_type: # The EC2 instance type needed
         required: true 
         type: string
 
+permissions: {}
+
 jobs:
   start-aws-runner:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     outputs:
       mapping: ${{ steps.aws-start.outputs.mapping }}
@@ -32,6 +41,8 @@ jobs:
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
   openmm-test:
+    permissions:
+      contents: read
     runs-on: ${{ fromJSON(needs.start-aws-runner.outputs.instances) }}
     defaults:
       run:
@@ -40,6 +51,8 @@ jobs:
       - start-aws-runner
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Print disk usage
         run: "df -h"
       - name: Print Docker details
@@ -58,6 +71,8 @@ jobs:
         id: gpu_test
         run: python -m openmm.testInstallation
   stop-aws-runner:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     needs:
       - start-aws-runner

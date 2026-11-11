@@ -3,12 +3,13 @@ name: Inference test
 on:
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   start-aws-runner:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-      contents: read
     outputs:
       mapping: ${{ steps.aws-start.outputs.mapping }}
       instances: ${{ steps.aws-start.outputs.instances }}
@@ -31,6 +32,8 @@ jobs:
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
   inference-test:
+    permissions:
+      contents: read
     runs-on: ${{ fromJSON(needs.start-aws-runner.outputs.instances) }}
     defaults:
       run:
@@ -41,6 +44,7 @@ jobs:
       - name: Checkout scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             inference-test
           repository: omsf-eco-infra/ci-scripts
@@ -65,7 +69,6 @@ jobs:
     if: ${{ always() }}
     permissions:
       id-token: write
-      contents: read
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0

@@ -2,6 +2,8 @@ name: Test OpenMM Test Installation
 on:
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   run-matrix:
     name: Run Matrix
@@ -9,10 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         instance_type: ["g4dn.xlarge", "t3.large"]
-    uses: ./.github/workflows/reusable-gpu-test.yaml
+    uses: $/.github/workflows/reusable-gpu-test.yaml
     permissions:
       id-token: write
       contents: read
     with:
       instance_type: ${{ matrix.instance_type }}
-    secrets: inherit # Bring in the secrets to the reused actions.
+    secrets:
+      AWS_ROLE: ${{ secrets.AWS_ROLE }}
+      GH_PAT: ${{ secrets.GH_PAT }}

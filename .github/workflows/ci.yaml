@@ -17,8 +17,12 @@ on:
     - cron: "0 13 * * 1" # 1300 UTC on Mondays
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   test:
+    permissions:
+      contents: read
     name: Test on ubuntu-latest, Python ${{ matrix.python-version }}
     runs-on: "ubuntu-latest"
     strategy:
@@ -28,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Additional info about the build
